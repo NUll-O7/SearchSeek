@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/searchbox.tsx","./src/components/searchresult.tsx","./src/components/suggestiondropdown.tsx","./src/components/trendingsection.tsx","./src/hooks/usetypeahead.ts"],"version":"5.9.3"}
