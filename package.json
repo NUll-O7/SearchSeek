@@ -1,0 +1,29 @@
+{
+  "name": "search-typeahead",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Distributed search typeahead system with consistent hashing, batch writes, and trending",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "workers/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @typeahead/hash-ring -w @typeahead/metrics -w @typeahead/shared && npm run build --workspaces --if-present",
+    "dev": "concurrently -n gateway,suggest,search,trending,writer,web -c blue,green,yellow,magenta,cyan,white \"npm run dev -w @typeahead/api-gateway\" \"npm run dev -w @typeahead/suggestion-service\" \"npm run dev -w @typeahead/search-service\" \"npm run dev -w @typeahead/trending-service\" \"npm run dev -w @typeahead/batch-writer\" \"npm run dev -w @typeahead/web\"",
+    "dev:infra": "docker compose up -d",
+    "dev:down": "docker compose down",
+    "load-dataset": "tsx scripts/load-dataset.ts",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "pg": "^8.14.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
