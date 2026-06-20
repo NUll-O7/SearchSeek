@@ -1,0 +1,12 @@
+[
+  { "query": "javascript", "count": 15420 },
+  { "query": "react", "count": 22100 },
+  { "query": "python", "count": 28500 },
+  { "query": "typescript", "count": 18700 },
+  { "query": "docker", "count": 16800 },
+  { "query": "kubernetes", "count": 13400 },
+  { "query": "machine learning", "count": 19800 },
+  { "query": "system design", "count": 11500 },
+  { "query": "consistent hashing", "count": 2100 },
+  { "query": "typeahead", "count": 1800 }
+]
