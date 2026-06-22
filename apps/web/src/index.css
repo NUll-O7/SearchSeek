@@ -1,19 +1,43 @@
 @import "tailwindcss";
 
-/* ── Design tokens & theme ───────────────────────────────────────── */
+/* ── Design tokens — warm paper + ink palette ──────────────────────
+ *
+ * Philosophy: Comic-print feel through warm off-white surfaces,
+ * ink-dark typography, and a single crimson accent. No neon, no
+ * multi-colour chaos. The offset box-shadows simulate ink bleeding
+ * on paper — the "print depth" effect.
+ * ─────────────────────────────────────────────────────────────────── */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-surface: oklch(0.205 0.015 260);
-  --color-surface-raised: oklch(0.235 0.015 260);
-  --color-surface-overlay: oklch(0.26 0.018 260);
-  --color-border-subtle: oklch(0.35 0.015 260);
-  --color-border-default: oklch(0.40 0.018 260);
-  --color-text-primary: oklch(0.95 0.005 260);
-  --color-text-secondary: oklch(0.65 0.01 260);
-  --color-text-muted: oklch(0.50 0.01 260);
-  --color-accent: oklch(0.65 0.18 270);
-  --color-accent-soft: oklch(0.55 0.14 270);
-  --color-accent-dim: oklch(0.35 0.10 270);
+  /* Surfaces — warm paper */
+  --color-paper:          #F5F0E8;
+  --color-paper-raised:   #FEFCF8;
+  --color-paper-overlay:  #EDE8DC;
+
+  /* Typography — ink-dark scale */
+  --color-ink:            #1A1A2E;
+  --color-ink-muted:      #6B6B7B;
+  --color-ink-faint:      #A0A0B0;
+
+  /* Single accent — dusty red, slightly less vivid than pure crimson */
+  --color-accent:         #C8444E;
+  --color-accent-soft:    #A83038;
+  --color-accent-dim:     #F0CECA;
+
+  /* Semantic aliases used in components */
+  --color-surface:        var(--color-paper);
+  --color-surface-raised: var(--color-paper-raised);
+  --color-surface-overlay:var(--color-paper-overlay);
+  --color-border-subtle:  oklch(0.82 0.02 80);
+  --color-border-default: oklch(0.75 0.025 80);
+  --color-text-primary:   var(--color-ink);
+  --color-text-secondary: var(--color-ink-muted);
+  --color-text-muted:     var(--color-ink-faint);
+
+  /* Font families */
+  --font-sans:    "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bebas Neue", sans-serif;
+  --font-label:   "Space Grotesk", sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* ── Base resets ──────────────────────────────────────────────────── */
@@ -28,49 +52,39 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 /* ── Keyframe animations ─────────────────────────────────────────── */
 @keyframes fade-in-down {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0);    }
 }
 
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes pop-in {
+  0%   { opacity: 0; transform: scale(0.94); }
+  60%  { transform: scale(1.02);             }
+  100% { opacity: 1; transform: scale(1);    }
 }
 
 @keyframes pulse-soft {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
-  }
+  0%, 100% { opacity: 1;   }
+  50%       { opacity: 0.5; }
 }
 
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* ── Utility classes ─────────────────────────────────────────────── */
@@ -78,35 +92,79 @@ body {
   animation: fade-in-down 0.2s ease-out both;
 }
 
-@utility animate-fade-in-up {
-  animation: fade-in-up 0.3s ease-out both;
+@utility animate-slide-up {
+  animation: slide-up 0.25s ease-out both;
+}
+
+@utility animate-pop-in {
+  animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @utility animate-pulse-soft {
   animation: pulse-soft 2s ease-in-out infinite;
 }
 
-@utility glass-surface {
-  background: oklch(0.235 0.015 260 / 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+@utility animate-spin-slow {
+  animation: spin 1s linear infinite;
 }
 
-@utility glass-border {
-  border: 1px solid oklch(0.40 0.018 260 / 0.5);
+/*
+ * comic-shadow — 4px offset box-shadow simulates print ink bleed.
+ * Used on primary panels and the search button.
+ */
+@utility comic-shadow {
+  box-shadow: 4px 4px 0px #1A1A2E;
 }
 
-/* ── Scrollbar styling (dark theme) ──────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
+@utility comic-shadow-accent {
+  box-shadow: 4px 4px 0px #C8444E;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+
+@utility comic-shadow-error {
+  box-shadow: 4px 4px 0px #b91c1c;
 }
+
+@utility comic-shadow-success {
+  box-shadow: 4px 4px 0px #047857;
+}
+
+@utility comic-shadow-sm {
+  box-shadow: 2px 2px 0px #1A1A2E;
+}
+
+/*
+ * halftone-corner — tiny SVG dot pattern used only in the hero strip
+ * corners. Radial gradient clips it to a subtle fade so it doesn't
+ * tile aggressively.
+ */
+@utility halftone-corner {
+  background-image:
+    radial-gradient(circle, #1A1A2E 1px, transparent 1px);
+  background-size: 10px 10px;
+  opacity: 0.07;
+}
+
+@utility ink-border {
+  border: 2px solid #1A1A2E;
+}
+
+/* ── Scrollbar styling — warm theme ──────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.35 0.015 260);
+  background: #EDE8DC;
   border-radius: 3px;
+  border: 1px solid #D0C8B8;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.45 0.015 260);
+::-webkit-scrollbar-thumb:hover { background: #D0C8B8; }
+
+/* ── Reduced-motion: suppress all transforms & animations ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
