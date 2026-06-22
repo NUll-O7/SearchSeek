@@ -1,4 +1,4 @@
-import { getDbPool, getStreamRedis, config, getCacheRedisClients } from "@typeahead/shared";
+import { getDbPool, getStreamRedis, config, routeCache } from "@typeahead/shared";
 import { metrics } from "@typeahead/metrics";
 
 /**
@@ -80,8 +80,11 @@ export async function flushBatch(): Promise<void> {
         `(compression ratio: ${(totalEventsIngested / totalDbWrites).toFixed(1)}:1)`
     );
 
-    // Coarse invalidation — delete all suggest:* keys on every flush for correctness.
-    await invalidateAllCaches();
+    // [Improvement 1] Per-prefix surgical invalidation.
+    // Delete only the cache keys that correspond to prefixes of flushed queries.
+    // This preserves cache entries for unrelated prefixes, keeping hit rate higher
+    // post-flush instead of wiping the entire suggest:* namespace.
+    await invalidatePrefixCaches(entries.map(([q]) => q));
 
     pendingCounts.clear();
     eventsSinceFlush = 0;
@@ -95,18 +98,43 @@ export async function flushBatch(): Promise<void> {
   }
 }
 
-async function invalidateAllCaches(): Promise<void> {
-  const clients = getCacheRedisClients();
-  for (const redis of clients) {
-    try {
-      const keys = await redis.keys("suggest:*");
-      if (keys.length > 0) {
-        await redis.del(...keys);
-        metrics.increment("cache_invalidations_total", keys.length);
-      }
-    } catch (err) {
-      console.error("[batch-writer] Cache invalidation error:", err);
+/**
+ * Per-prefix surgical cache invalidation.
+ *
+ * For each flushed query (e.g. "how to write"), generates every prefix
+ * substring: "h", "ho", "how", "how ", ..., "how to write".
+ * Each prefix is deleted from its specific owning Redis shard via the
+ * same consistent-hash routing used during cache population.
+ *
+ * WHY better than KEYS suggest:*:
+ *  - KEYS is O(N) over all keys — risky at scale, avoided in production Redis.
+ *  - Full wipe drops valid entries for "python", "react", etc. even though
+ *    only "how to write" was updated, causing unnecessary cache misses.
+ *  - Surgical delete keeps unaffected prefixes warm → higher hit rate post-flush.
+ */
+async function invalidatePrefixCaches(queries: string[]): Promise<void> {
+  // Collect unique prefixes across all flushed queries
+  const prefixSet = new Set<string>();
+  for (const query of queries) {
+    for (let len = 1; len <= query.length; len++) {
+      prefixSet.add(query.slice(0, len));
     }
+  }
+
+  let invalidated = 0;
+  for (const prefix of prefixSet) {
+    try {
+      const routed = routeCache(prefix);
+      const deleted = await routed.client.del(routed.cacheKey);
+      if (deleted > 0) invalidated++;
+    } catch (err) {
+      console.error(`[batch-writer] Cache invalidation error for prefix "${prefix}":`, err);
+    }
+  }
+
+  if (invalidated > 0) {
+    console.log(`[batch-writer] Invalidated ${invalidated} prefix cache keys (surgical, ${prefixSet.size} prefixes checked)`);
+    metrics.increment("cache_invalidations_total", invalidated);
   }
 }
 

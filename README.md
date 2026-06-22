@@ -376,14 +376,17 @@ Access: `curl http://localhost:3000/metrics`
 
 ## 18. Future Improvements
 
-- [ ] Per-prefix cache invalidation on batch flush
+- [x] ~~Per-prefix cache invalidation on batch flush~~ ✅ _implemented — surgical `DEL suggest:{prefix}` per flushed query; eliminates O(N) `KEYS` scan_
 - [ ] Redis trie or compressed prefix index for sub-ms misses at scale
 - [ ] RabbitMQ/Kafka for higher-throughput event bus
 - [ ] Kubernetes Helm charts with HPA per service
-- [ ] Rate limiting and abuse protection on gateway
+- [x] ~~Rate limiting and abuse protection on gateway~~ ✅ _implemented — `@fastify/rate-limit`: 100 req/min suggest, 30 req/min search, 429 + Retry-After_
 - [ ] Personalization layer (user-specific suggestion boost)
 - [ ] Integration tests with Testcontainers
 - [ ] Grafana dashboard for metrics scraping
+- [x] ~~Input sanitisation on gateway~~ ✅ _implemented — preHandler strips control chars, enforces 100-char max, rejects empty_
+- [x] ~~Composite /health endpoint~~ ✅ _implemented — gateway fans out to all upstream /health, returns ok/degraded_
+- [x] ~~Autocannon benchmark and stress-test script~~ ✅ _implemented — `npm run benchmark`: 5 phases, p50/p95/p99, writes benchmark-results.json_
 
 ---
 

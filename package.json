@@ -15,9 +15,11 @@
     "dev:infra": "docker compose up -d",
     "dev:down": "docker compose down",
     "load-dataset": "tsx scripts/load-dataset.ts",
+    "benchmark": "tsx scripts/benchmark.ts",
     "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
+    "autocannon": "^8.0.0",
     "concurrently": "^9.1.2",
     "pg": "^8.14.1",
     "tsx": "^4.19.3",

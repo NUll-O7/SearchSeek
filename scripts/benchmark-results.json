@@ -1,0 +1,34 @@
+{
+  "runAt": "2026-06-22T01:49:25.423Z",
+  "gateway": "http://localhost:3000",
+  "phases": {
+    "suggestLoad": {
+      "requestsPerSecAvg": 1398.34,
+      "latencyP50": 67,
+      "latencyP95": 125,
+      "latencyP99": 145,
+      "errors": 0,
+      "non2xx": 0,
+      "throughputKBps": 1013.6
+    },
+    "searchWrite": {
+      "requestsPerSecAvg": 796.8,
+      "latencyP50": 24,
+      "latencyP95": 42,
+      "latencyP99": 44,
+      "errors": 0,
+      "non2xx": 0,
+      "throughputKBps": 190.8
+    },
+    "mixed8020": {
+      "requestsPerSecAvg": 1353,
+      "latencyP50": 20,
+      "latencyP95": 43,
+      "latencyP99": 50,
+      "errors": 0,
+      "non2xx": 0,
+      "throughputKBps": 886.4
+    }
+  },
+  "metricsSnapshot": "# gateway metrics\n# TYPE gateway_proxy_latency_ms histogram\ngateway_proxy_latency_ms_count 1000\ngateway_proxy_latency_ms_sum 12220.597800000047\ngateway_proxy_latency_ms_p50 10.556599999996251\ngateway_proxy_latency_ms_p95 25.561900000000605\ngateway_proxy_latency_ms_p99 30.00930000000517\n\n# from http://localhost:3001\n# TYPE cache_misses_total counter\ncache_misses_total 3278\n# TYPE db_reads_total counter\ndb_reads_total 3278\n# TYPE cache_writes_total counter\ncache_writes_total 3278\n# TYPE suggest_requests_total counter\nsuggest_requests_total 50972\n# TYPE cache_hits_total counter\ncache_hits_total 47694\n# TYPE cache_hit_rate gauge\ncache_hit_rate 0.9356901828454838\n# TYPE suggest_latency_ms histogram\nsuggest_latency_ms_count 1000\nsuggest_latency_ms_sum 977.8324999995821\nsuggest_latency_ms_p50 0.732899999973597\nsuggest_latency_ms_p95 3.0754999999771826\nsuggest_latency_ms_p99 3.9869999999937136\n\n# from http://localhost:3002\n# TYPE search_events_published_total counter\nsearch_events_published_total 15397\n# TYPE search_requests_total counter\nsearch_requests_total 15397\n# TYPE search_submit_latency_ms histogram\nsearch_submit_latency_ms_count 1000\nsearch_submit_latency_ms_sum 733.4778000002843\nsearch_submit_latency_ms_p50 0.6633000000147149\nsearch_submit_latency_ms_p95 1.142599999991944\nsearch_submit_latency_ms_p99 1.6450999999942724\n\n# from http://localhost:3003\n\n\n# from http://localhost:3004\n# TYPE stream_events_consumed_total counter\nstream_events_consumed_total 15397\n# TYPE batch_flushes_total counter\nbatch_flushes_total 220\n# TYPE db_writes_total counter\ndb_writes_total 220\n# TYPE cache_invalidations_total counter\ncache_invalidations_total 960\n# TYPE batch_compression_ratio gauge\nbatch_compression_ratio 69.99\n# TYPE batch_pending_queries gauge\nbatch_pending_queries 3\n"
+}
